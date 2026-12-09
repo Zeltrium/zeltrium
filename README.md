@@ -1,23 +1,20 @@
 # zeltrium.com
 
-Static site for Zeltrium, white-label motion for studios and agencies. Hosted on GitHub Pages (custom domain in `CNAME`).
+Static site for Zeltrium: Lottie packs and Roman Ovcharenko's motion work. Hosted on GitHub Pages (custom domain in `CNAME`).
 
-- `index.html` — the studio page for studios and agencies: hero (video; the pack video until the hero loop is ready), selected work (AI States, Ply, Withings, Subway) with three quotes, what I take on, white-label, process, FAQ, brief form (opens the visitor's email app, sends nothing). Old pack anchors (`/#free`, `/#ai`, …) redirect to `packs.html`
-- `packs.html` — the Lottie packs: hero, before/after, the 30-animation pack, code, recolor, free 5, full pack, FAQ
-- `styles.css` — styles for all pages; `script.js` — animations, work clips and forms on both pages (each block runs only if its section is on the page); `main.js` — the brief form on `index.html`
+- `index.html` — the page: hero, before/after, the 30-animation pack, code, recolor, free 5 (plain download), full pack, custom work, selected work with quotes, who's behind it, FAQ. Custom work and the about block lead to a brief by email or to Upwork
+- `packs.html` — forwards old links (`/packs.html#free` and so on) to the same section on the home page
+- `full/` — `zeltrium.com/full`, the link inside the free pack's README and LICENSE: counted by GoatCounter, then forwards to Gumroad
+- `styles.css`, `script.js` — styles and behaviour for all pages
 - `imprint.html`, `privacy.html`, `contact.html`, `license.html` — legal and info pages
-- `assets/lottie/preview.dat` — all 30 animations for the on-page previews (pack v1.0 dark set), lightly encoded, not a download
-- `assets/lottie/ai.dat` — the 5 AI states (dark set); unused since the AI states section was removed on 14.11.2026
+- `assets/lottie/preview.dat` — all 30 animations for the on-page previews (pack dark set), lightly encoded, not a download
 - `assets/js/lottie_light.min.js` — lottie-web light player (MIT, see `lottie-web-LICENSE.md`)
 - `assets/js/goatcounter-count.js` — our copy of GoatCounter's count.js (ISC): no screen width, no localStorage
-- `assets/work/` — clips (WebM + MP4), posters and the portrait for the studio page (`ui30` and `ai-states` are cut from the Behance case videos)
+- `assets/work/` — clips (WebM + MP4), posters and the portrait (`ui30` and `ai-states` are cut from the Behance case videos)
 - `assets/fonts/` — Bricolage Grotesque, Onest, JetBrains Mono, Latin subset (SIL OFL)
-- `assets/brand/`, `assets/icons/` — logo, symbol, favicons, Open Graph image
-- `assets/email/` — images used in the MailerLite emails
-- `email/` — source HTML of the delivery emails (free 5; AI states kept as a record)
-- `downloads/` — `zeltrium-free-5.zip`, shown right after sign-up and linked in the email
+- `assets/brand/`, `assets/icons/` — logo, symbol, favicons, Open Graph image (`og-packs.png`)
+- `downloads/zeltrium-free-5.zip` — the free 5 from pack v1.1: success, error, copy, checkbox, refresh
 - `free/` — files for dev.to lessons
 
-No cookies and nothing stored in the browser. Outside requests: the two free-pack forms post the
-email address to MailerLite (double opt-in), and GoatCounter counts visits and clicks without
-storing IP addresses. Contact: hello@zeltrium.com.
+No cookies and nothing stored in the browser. The only outside request: GoatCounter counts visits
+and clicks without storing IP addresses. Contact: hello@zeltrium.com.

@@ -1,7 +1,7 @@
 # Публикация
 
 ## Локальный просмотр
-Анимации грузятся из `assets/lottie/*.dat`, а браузер блокирует это при открытии через `file://`.
+Анимации грузятся из `assets/lottie/preview.dat`, а браузер блокирует это при открытии через `file://`.
 Запусти локальный сервер в папке репозитория и открой http://localhost:8000:
 
     python3 -m http.server 8000
@@ -12,29 +12,21 @@ GoatCounter не считает localhost, поэтому локальные п�
 GitHub Pages показывает ветку `main`. Изменения идут через pull request, мержит Роман,
 и через минуту-две сайт обновится на https://zeltrium.com.
 
-## Бесплатные паки (MailerLite)
-Обе формы отправляют почту в MailerLite; сайт отдаёт архив сразу после отправки формы.
-Стандартное письмо подтверждения MailerLite (на бесплатном тарифе не редактируется)
-подтверждает адрес, потом автоматизация шлёт письмо с паком от hello@zeltrium.com
-(открытия не отслеживаем).
-
-| Пак | Форма в `packs.html` | Форма MailerLite → группа | Автоматизация | Исходник письма | Архив |
-|---|---|---|---|---|---|
-| Free 5 | `free-form` → 200318522151143170 | Zeltrium free pack | Zeltrium free pack | `email/free-5-delivery.html` | `downloads/zeltrium-free-5.zip` |
-
-AI-состояния были бесплатными до 14.11.2026; форма, секция и zip убраны (переехали в премиум IconScout). Автоматизацию «Zeltrium AI states» в MailerLite выключить; `email/ai-states-delivery.html` оставлен для истории.
-
-Старый `downloads/ui-microinteractions-free-pack.zip` оставлен, чтобы ссылки в уже
-отправленных письмах работали.
+## Free 5
+Обычное скачивание, без почты: `downloads/zeltrium-free-5.zip`. Анимации скопированы без изменений из
+`products\pack-1-ui-30\release\zeltrium-ui-micro-interactions-v1.1` (json и lottie, тёмные и светлые,
+success, error, copy, checkbox, refresh), плюс свои README.txt и LICENSE.txt.
+Ссылка на полный пак в этих двух файлах — https://zeltrium.com/full, чтобы переходы было видно в GoatCounter.
+Меняется пак — пересобери zip из папки release и сохрани эту ссылку.
 
 ## Аналитика (GoatCounter)
 `assets/js/goatcounter-count.js` подключён на всех страницах и шлёт данные в
-https://zeltrium.goatcounter.com. Клики считаются по `data-goatcounter-click`
-(скачивания, Gumroad, бриф, Start a project, Behance, паки); `script.js` добавляет `free-signup` / `ai-signup`.
+https://zeltrium.goatcounter.com. Клики считаются по `data-goatcounter-click`:
+`download-free-5`, `gumroad-nav`, `gumroad-buy`, `custom-brief`, `custom-upwork`, `about-brief`,
+`about-upwork`, `contact-mail`, `contact-upwork` и ссылки `behance-*`. Переходы из файлов бесплатного пака
+видны как страница `/full/`.
 Если меняешь, что собирается, обнови раздел 4 в `privacy.html`.
 
 ## Замена анимаций
-Замени файл в паке и пересобери `assets/lottie/preview.dat` (или `ai.dat` для AI-состояний):
-перекрашено в цвета бренда, закодировано XOR-ключом из script.js и base64.
-Сегменты играются через enterFrame и заканчиваются `goToAndStop` точно на кадре маркера:
-`playSegments` в lottie останавливается на кадр раньше.
+Замени файл в паке и пересобери `assets/lottie/preview.dat`: перекрашено в цвета бренда,
+закодировано XOR-ключом из script.js и base64.
