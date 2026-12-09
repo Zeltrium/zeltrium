@@ -22,8 +22,8 @@ When the pack changes, rebuild the zip from the release folder and keep that lin
 ## Analytics (GoatCounter)
 `assets/js/goatcounter-count.js` is loaded on every page and reports to
 https://zeltrium.goatcounter.com. Click events come from `data-goatcounter-click`:
-`download-free-5`, `gumroad-nav`, `gumroad-buy`, `custom-brief`, `custom-upwork`, `about-brief`,
-`about-upwork`, `contact-mail`, `contact-upwork` and the `behance-*` links. Visits from the free pack's
+`download-free-5`, `custom-pill`, `gumroad-nav`, `gumroad-buy`, `custom-brief`, `custom-linkedin`, `about-brief`,
+`about-linkedin`, `contact-mail`, `contact-linkedin` and the `behance-*` links. Visits from the free pack's
 files show up as the page `/full/`.
 If you change what is collected, update section 4 of `privacy.html`.
 

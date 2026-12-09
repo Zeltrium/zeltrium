@@ -22,8 +22,8 @@ success, error, copy, checkbox, refresh), плюс свои README.txt и LICENS
 ## Аналитика (GoatCounter)
 `assets/js/goatcounter-count.js` подключён на всех страницах и шлёт данные в
 https://zeltrium.goatcounter.com. Клики считаются по `data-goatcounter-click`:
-`download-free-5`, `gumroad-nav`, `gumroad-buy`, `custom-brief`, `custom-upwork`, `about-brief`,
-`about-upwork`, `contact-mail`, `contact-upwork` и ссылки `behance-*`. Переходы из файлов бесплатного пака
+`download-free-5`, `custom-pill`, `gumroad-nav`, `gumroad-buy`, `custom-brief`, `custom-linkedin`, `about-brief`,
+`about-linkedin`, `contact-mail`, `contact-linkedin` и ссылки `behance-*`. Переходы из файлов бесплатного пака
 видны как страница `/full/`.
 Если меняешь, что собирается, обнови раздел 4 в `privacy.html`.
 
