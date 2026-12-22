@@ -14,9 +14,9 @@ GitHub Pages показывает ветку `main`. Изменения идут
 
 ## Free 5
 Обычное скачивание, без почты: `downloads/zeltrium-free-5.zip`. Анимации скопированы без изменений из
-`products\pack-1-ui-30\release\zeltrium-ui-micro-interactions-v2.0` (json и lottie, тёмные и светлые,
+`packs\lottie-ui-micro-interactions\zeltrium-ui-micro-interactions-v2.0` (json и lottie, тёмные и светлые,
 success, error, copy, like, refresh), плюс свои README.txt, LICENSE.txt и превью; собирает
-`products\free-5\scripts\build_free5_v2.0.py`. Имя файла остаётся `zeltrium-free-5.zip`, чтобы кнопка и счётчик работали.
+`tools\build\free-5\build_free5_v2.0.py`. Имя файла остаётся `zeltrium-free-5.zip`, чтобы кнопка и счётчик работали.
 Ссылка на паки в этих двух файлах — https://zeltrium.com/full: GoatCounter считает переход, дальше — `#pricing`.
 Меняется пак — пересобери zip этим скриптом и сохрани эту ссылку.
 
