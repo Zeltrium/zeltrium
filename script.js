@@ -1,47 +1,58 @@
 /* Zeltrium — page behaviour.
-   Animations: assets/lottie/preview.dat (all 30 from the pack's dark set, one request), played with lottie_light (MIT).
-   No cookies and nothing stored in the browser. The only outside request: assets/js/goatcounter-count.js
-   (hosted here) counts visits and clicks at GoatCounter. */
+   Animations: assets/lottie/ui.txt and ai.txt (the dark sets of both packs, one request each), played with lottie_light (MIT).
+   No cookies and nothing stored in the browser. */
 document.querySelectorAll('.year').forEach(el => el.textContent = new Date().getFullYear());
-let ANIMS = null, SIZES = {};
-const NAMES = {success:'Success',error:'Error',warning:'Warning',info:'Info',help:'Help',notification:'Notification',
-  download:'Download',upload:'Upload',send:'Send',copy:'Copy',share:'Share',
-  add:'Add',edit:'Edit',delete:'Delete',refresh:'Refresh',search:'Search',filter:'Filter',
-  toggle:'Toggle',checkbox:'Checkbox',radio_button:'Radio',play_pause:'Play / Pause',visibility:'Visibility',lock:'Lock',
-  menu_close:'Menu',expand_collapse:'Expand',settings:'Settings',theme:'Theme',
-  like:'Like',favorite:'Favorite',bookmark:'Bookmark'};
-// the pack's six categories, in the README's order
-const CATS = [
-  ['Feedback', ['success','error','warning','info','help','notification']],
-  ['Transfer', ['download','upload','send','copy','share']],
-  ['Actions', ['add','edit','delete','refresh','search','filter']],
-  ['Controls', ['toggle','checkbox','radio_button','play_pause','visibility','lock']],
-  ['Navigation & View', ['menu_close','expand_collapse','settings','theme']],
-  ['Reactions', ['like','favorite','bookmark']]
-];
-const ORDER = CATS.flatMap(c => c[1]);
-const HERO = ['like','toggle','theme','send','add','notification','download','favorite'];
-const FREE = ['success','error','copy','checkbox','refresh'];
 
-// How each file behaves (the same rules as the pack README):
-// two  — repeatable state switch (rest at frame 0, play forward = on, play backward = off)
-// draw — finishing: draws in from nothing (rest at the last frame, replay from empty)
-// fade — download / upload: press → progress → done, rest on done, crossfade back to frame 0 after a hold
-// once — one shot that ends where it started (rest at frame 0, replay directly; copy and send play both markers straight through)
-const KIND = {};
-['like','favorite','bookmark','add','theme','toggle','checkbox','radio_button','menu_close','play_pause','expand_collapse','visibility','lock','filter'].forEach(k => KIND[k] = 'two');
-['success','error','warning'].forEach(k => KIND[k] = 'draw');
-['download','upload'].forEach(k => KIND[k] = 'fade');
-ORDER.forEach(k => { KIND[k] = KIND[k] || 'once'; });
+const PACKS = {
+  ai: {
+    file: 'assets/lottie/ai.txt',
+    lead: 'The states of an AI product: thinking, searching, reading, running code, voice, asking for approval. Loops play in, loop and out, so a switch never jumps.',
+    meta: [['30', 'animations'], ['3–16 KB', 'per file, thinking 53 KB'], ['1–2.5 s', 'a loop cycle'], ['in · loop · out', 'markers'], ['Light & dark', 'sets']],
+    cats: [
+      ['Chat', ['ai_sparkle','ai_send_stop','ai_waiting','ai_typing','ai_sources','ai_regenerate']],
+      ['Thinking & search', ['ai_thinking','ai_reasoning','ai_searching','ai_browsing','ai_reading','ai_vision']],
+      ['Voice', ['ai_listening','ai_voice_listening','ai_voice_speaking']],
+      ['Creating', ['ai_rewriting','ai_editing','ai_summarizing','ai_generating_image','ai_generating_file']],
+      ['Agent', ['ai_working','ai_running_code','ai_using_app','ai_subagents','ai_scheduled','ai_memory']],
+      ['Human in the loop', ['ai_approval','ai_question','ai_complete','ai_error']]
+    ],
+    kind: {two:'ai_reasoning ai_send_stop', draw:'ai_complete ai_error ai_memory ai_sources', sparkle:'ai_sparkle', decide:'ai_approval'}
+  },
+  ui: {
+    file: 'assets/lottie/ui.txt',
+    lead: 'The moments every interface has: success and errors, uploads, deletes, likes, menus. Two-state ones switch both ways, like in a real UI.',
+    meta: [['30', 'animations'], ['2–14 KB', 'per file'], ['0.3–0.9 s', 'one shots'], ['JSON + .lottie', ''], ['Light & dark', 'sets']],
+    cats: [
+      ['Feedback', ['success','error','warning','info','help','notification']],
+      ['Transfer', ['download','upload','send_ready','copy','share','attach','saved']],
+      ['Actions', ['add','edit','delete','refresh','search','filter','pin']],
+      ['Access', ['lock','visibility']],
+      ['Navigation & View', ['menu_close','settings','theme','view']],
+      ['Reactions', ['like','favorite','bookmark','comment']]
+    ],
+    kind: {two:'like favorite bookmark add pin theme menu_close view visibility lock filter send_ready', draw:'success error warning attach saved comment', copy:'copy', fade:'download upload'}
+  }
+};
+const FREE = ['success','error','copy','like','refresh'];
+const ANIMS = {}, SIZES = {}, KIND = {};
+const label = k => { const s = k.replace(/^ai_/, '').replace(/_/g, ' '); return s.charAt(0).toUpperCase() + s.slice(1); };
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let paused = false;
 
-// Previews are the pack's dark set. Every color has one of four roles, so a recolor maps role → value.
-const ROLE = {line:'#F2F1ED', accent:'#FF4A1C', track:'#2C2C2A', off:'#6B6A65'};
-const SET = {
-  dark:  {},
-  light: {line:'#121212', track:'#E4E2DC', off:'#8A8983'}   // the pack's light set
-};
+// Pause motion (under the hero chat): stops the Lottie loops and tells hero.js to pause Rive
+(function(){
+  const mb = document.getElementById('motion-btn');
+  if (!mb) return;
+  if (reduce) { mb.textContent = 'Motion: on click'; mb.disabled = true; return; }
+  mb.addEventListener('click', () => {
+    paused = !paused; mb.setAttribute('aria-pressed', String(paused)); mb.textContent = paused ? 'Play motion' : 'Pause motion';
+    document.dispatchEvent(new CustomEvent('zeltrium:motion', { detail: { paused } }));
+  });
+})();
+
+// Previews are the dark sets. Every color has one of four roles, so a recolor maps role → value.
+const ROLE = {line:'#F2F1ED', accent:'#FF4A1C', track:'#2C2C2A', muted:'#6B6A65'};
+const LIGHT = {line:'#121212', track:'#E4E2DC', muted:'#8A8983'};
 const rgb = h => [parseInt(h.slice(1,3),16)/255, parseInt(h.slice(3,5),16)/255, parseInt(h.slice(5,7),16)/255];
 const hexOf = k => '#' + k.slice(0,3).map(v => Math.round(v*255).toString(16).padStart(2,'0')).join('').toUpperCase();
 function recolor(key, map){
@@ -62,28 +73,39 @@ function recolor(key, map){
   return data;
 }
 
-// Size each animation by its own canvas so circles match across files (lock and delete are 500×400, toggle 400×200).
+// Size each animation by its own canvas so circles match across files (lock and delete are 500×400).
 function size(el, key, base){
   const a = ANIMS[key].w / ANIMS[key].h;
-  if (a <= 1.3) { el.style.height = base + '%'; el.style.width = (base * a) + '%'; }
-  else { el.style.width = (base * 1.18) + '%'; el.style.height = (base * 1.18 / a) + '%'; }
+  el.style.height = base + '%'; el.style.width = (base * a) + '%';
 }
 
+// Players. Each kind plays the way the pack README describes:
+// two — state switch (forward on, reverse off) · draw — appears, rests on the last frame · once — one shot
+// fade — download / upload: in → progress → done · loop — in, loop ×2, out · sparkle — in, loop, no out
+// decide — approval: in, loop, then approve or reject · copy — sheets to the check, a short hold, back to the sheets
 const players = [];
-function hold(){ return 1300 + Math.random() * 900; }
-function restFrame(p){ return p.kind === 'draw' ? p.anim.totalFrames - 1 : 0; }
+const hold = () => 1300 + Math.random() * 900;
+function markers(key){ const m = {}; (ANIMS[key].markers || []).forEach(x => m[x.cm] = [Math.round(x.tm), Math.round(x.tm + x.dr)]); return m; }
+function restFrame(p){
+  const last = p.op - 1, m = p.m;
+  if (p.kind === 'draw') return last;
+  if (p.kind === 'loop' || p.kind === 'decide') return Math.round((m.loop[0] + m.loop[1]) / 2);
+  if (p.kind === 'sparkle') return m.loop[0];
+  return 0;
+}
 function whenReady(anim, fn){ if (anim.isLoaded) fn(); else anim.addEventListener('DOMLoaded', fn); }
 
 function player(el, key, opts = {}){
   const data = recolor(key, opts.map);
   const anim = lottie.loadAnimation({container:el, renderer:'svg', loop:false, autoplay:false, animationData:data});
-  const p = {el, key, anim, kind:KIND[key], on:false, atEnd:false, auto:!!opts.auto && !reduce, visible:true, timer:null, offset:opts.offset || 0};
+  const p = {el, key, anim, kind:KIND[key] || 'once', m:markers(key), op:Math.round(data.op - data.ip), on:false, atEnd:false, flip:false,
+    auto:!!opts.auto && !reduce, visible:true, timer:null, offset:opts.offset || 0, queue:[]};
   whenReady(anim, () => anim.goToAndStop(restFrame(p), true));
   anim.addEventListener('complete', () => {
+    if (p.queue.length) { anim.playSegments(p.queue.shift(), true); return; }
+    if (p.kind === 'copy' && p.fwd) return;   // the way back is already on its timer
     p.atEnd = true;
-    let next = hold();
-    if (p.kind === 'fade' && p.auto) { setTimeout(() => crossTo(p, 0), next); next += 700; }
-    if (p.auto) p.timer = setTimeout(() => tick(p), next);
+    if (p.auto) p.timer = setTimeout(() => tick(p), hold());
   });
   players.push(p);
   return p;
@@ -92,16 +114,19 @@ function crossTo(p, frame, then){
   p.el.classList.add('out');
   setTimeout(() => { p.anim.goToAndStop(frame, true); p.atEnd = false; p.el.classList.remove('out'); if (then) then(); }, 190);
 }
+function run(p, segs){ p.queue = segs.slice(1); p.anim.playSegments(segs[0], true); }
 function play(p){
-  const a = p.anim;
-  if (p.kind === 'two') {
-    if (p.on) { a.setDirection(-1); a.play(); } else { a.setDirection(1); a.play(); }
-    p.on = !p.on; return;
+  const last = p.op - 1, m = p.m;
+  switch (p.kind) {
+    case 'two': run(p, [p.on ? [last, 0] : [0, last]]); p.on = !p.on; return;
+    case 'copy': clearTimeout(p.back); p.fwd = true; run(p, [[0, last]]); p.back = setTimeout(() => { p.fwd = false; run(p, [[last, 0]]); }, (last / 30) * 1000 + 900); return;
+    case 'draw': crossTo(p, 0, () => run(p, [[0, last]])); return;
+    case 'fade': crossTo(p, 0, () => setTimeout(() => run(p, [[0, last]]), 150)); return;
+    case 'loop': crossTo(p, 0, () => run(p, [m.in, m.loop, m.loop, m.out])); return;
+    case 'sparkle': crossTo(p, 0, () => run(p, [m.in, m.loop, m.loop])); return;
+    case 'decide': p.flip = !p.flip; crossTo(p, 0, () => run(p, [m.in, m.loop, p.flip ? m.approve : m.reject])); return;
+    default: run(p, [[0, last]]);
   }
-  a.setDirection(1);
-  if (p.kind === 'draw') { crossTo(p, 0, () => a.play()); return; }
-  if (p.kind === 'fade' && p.atEnd) { crossTo(p, 0, () => setTimeout(() => a.play(), 250)); return; }
-  p.atEnd = false; a.goToAndPlay(0, true);
 }
 function tick(p){
   if (!p.auto) return;
@@ -109,19 +134,18 @@ function tick(p){
   play(p);
 }
 function start(p){ if (p.auto) p.timer = setTimeout(() => tick(p), p.offset); }
-function takeOver(p){ p.auto = false; clearTimeout(p.timer); }
+function takeOver(p){ p.auto = false; clearTimeout(p.timer); p.queue = []; }
 function bind(target, p){
   target.addEventListener('click', () => { takeOver(p); play(p); });
   if (reduce && p.kind !== 'two') target.addEventListener('pointerenter', () => play(p));
 }
-
-function tile(key, i, cap){
+function tile(key, i, cap, opts = {}){
   const b = document.createElement('button');
-  b.className = 'tile'; b.type = 'button'; b.setAttribute('aria-label', 'Play ' + NAMES[key]);
+  b.className = 'tile'; b.type = 'button'; b.setAttribute('aria-label', 'Play ' + label(key));
   const a = document.createElement('span'); a.className = 'anim'; size(a, key, 56);
   b.appendChild(a);
-  if (cap) { const c = document.createElement('span'); c.className = 'cap'; c.innerHTML = '<b>' + NAMES[key] + '</b><span>' + SIZES[key] + ' KB</span>'; b.appendChild(c); }
-  const p = player(a, key, {auto:true, offset:300 + i * 260});
+  if (cap) { const c = document.createElement('span'); c.className = 'cap'; c.innerHTML = '<b>' + label(key) + '</b>' + (opts.noSize ? '' : '<span>' + SIZES[key] + ' KB</span>'); b.appendChild(c); }
+  const p = player(a, key, {auto:true, map:opts.map, offset:300 + i * 260});
   bind(b, p);
   return {b, p};
 }
@@ -132,123 +156,107 @@ function decode(txt){
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i) ^ key.charCodeAt(i % key.length);
   return JSON.parse(new TextDecoder().decode(out));
 }
-fetch('assets/lottie/preview.dat').then(r => r.text()).then(decode).then(d => {
-  ANIMS = d.anims; SIZES = d.sizes; window.ANIMS = ANIMS;
-  if (!window.lottie) return;
-  init();
-}).catch(() => {});
+Promise.all(Object.entries(PACKS).map(([id, pk]) => fetch(pk.file).then(r => r.text()).then(decode).then(d => {
+  Object.assign(ANIMS, d.anims); Object.assign(SIZES, d.sizes);
+  for (const k in pk.kind) pk.kind[k].split(' ').forEach(n => KIND[n] = k);
+  pk.cats.flatMap(c => c[1]).forEach(n => { if (!KIND[n]) KIND[n] = id === 'ai' && ANIMS[n].markers && ANIMS[n].markers.length ? 'loop' : 'once'; });
+}))).then(() => { window.ANIMS = ANIMS; if (window.lottie) init(); }).catch(() => {});
 
 function init(){
-// hero
-const hg = document.getElementById('hero-grid');
-HERO.forEach((k, i) => hg.appendChild(tile(k, i, true).b));
-const hint = document.createElement('div'); hint.className = 'hint';
-hint.innerHTML = '<span>click any tile</span>';
-const mb = document.createElement('button'); mb.type = 'button'; mb.className = 'motion-btn'; mb.id = 'motion-btn';
-mb.setAttribute('aria-pressed', 'false'); mb.textContent = reduce ? 'Motion: on click' : 'Pause motion';
-if (reduce) mb.disabled = true;
-mb.addEventListener('click', () => { paused = !paused; mb.setAttribute('aria-pressed', String(paused)); mb.textContent = paused ? 'Play motion' : 'Pause motion'; });
-hint.appendChild(mb); hg.appendChild(hint);
+  // packs: one grid, switched by the UI / AI tabs, with a category filter per pack
+  const grid = document.getElementById('pack-grid'), cf = document.getElementById('cat-filter');
+  const lead = document.getElementById('pack-lead'), meta = document.getElementById('pack-meta');
+  let shown = [];
+  function showPack(id){
+    shown.forEach(t => { takeOver(t.p); t.p.anim.destroy(); players.splice(players.indexOf(t.p), 1); });
+    grid.innerHTML = ''; cf.innerHTML = '';
+    const pk = PACKS[id], order = pk.cats.flatMap(c => c[1]);
+    lead.textContent = pk.lead;
+    meta.innerHTML = pk.meta.map(([b, s]) => '<span><b>' + b + '</b> ' + s + '</span>').join('');
+    shown = order.map((k, i) => { const t = tile(k, i % 6, true); t.b.dataset.key = k; grid.appendChild(t.b); io.observe(t.p.el); start(t.p); return t; });
+    [['All', order]].concat(pk.cats).forEach(([name, keys], i) => {
+      const c = document.createElement('button'); c.type = 'button'; c.className = 'chip'; c.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+      c.innerHTML = name + ' <span>' + keys.length + '</span>';
+      c.addEventListener('click', () => {
+        cf.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', 'false')); c.setAttribute('aria-pressed', 'true');
+        shown.forEach(t => { const on = keys.includes(t.b.dataset.key); t.b.hidden = !on; t.p.visible = on; });
+      });
+      cf.appendChild(c);
+    });
+  }
+  const io = new IntersectionObserver(es => es.forEach(e => { const p = players.find(x => x.el === e.target); if (p) p.visible = e.isIntersecting; }));
+  document.querySelectorAll('#pack-tabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#pack-tabs button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+    showPack(b.dataset.pack);
+  }));
+  showPack('ai');
 
-// full pack, with a category filter
-const pg = document.getElementById('pack-grid');
-const packTiles = ORDER.map((k, i) => { const t = tile(k, i % 6, true); t.b.dataset.key = k; pg.appendChild(t.b); return t; });
-const cf = document.getElementById('cat-filter');
-[['All', ORDER]].concat(CATS).forEach(([name, keys], i) => {
-  const c = document.createElement('button'); c.type = 'button'; c.className = 'chip'; c.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
-  c.innerHTML = name + ' <span>' + keys.length + '</span>';
-  c.addEventListener('click', () => {
-    cf.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', 'false')); c.setAttribute('aria-pressed', 'true');
-    packTiles.forEach(t => { const show = keys.includes(t.b.dataset.key); t.b.hidden = !show; t.p.visible = show; });
+  // free five
+  const fr = document.getElementById('free-row');
+  FREE.forEach((k, i) => { const t = tile(k, i, false); fr.appendChild(t.b); io.observe(t.p.el); start(t.p); });
+
+  // price cards: still frames of each pack (the loops' recognisable frame, not the empty first one)
+  const THUMBS = {ui:['like','download','success','delete','theme','attach'], ai:['ai_thinking','ai_searching','ai_sparkle','ai_typing','ai_approval','ai_voice_speaking']};
+  THUMBS.both = THUMBS.ai.slice(0, 3).concat(THUMBS.ui.slice(0, 3));
+  document.querySelectorAll('[data-thumbs]').forEach(box => THUMBS[box.dataset.thumbs].forEach(k => {
+    const m = document.createElement('div'); m.className = 'mini';
+    const a = document.createElement('span'); a.className = 'anim'; size(a, k, 64); m.appendChild(a); box.appendChild(m);
+    const p = player(a, k);
+    whenReady(p.anim, () => p.anim.goToAndStop(p.kind === 'two' ? p.op - 1 : (p.kind === 'once' || p.kind === 'fade' ? Math.round(p.op * .6) : restFrame(p)), true));
+  }));
+
+  // code
+  const SNIPS = {
+    React: '<span class="k">import</span> Lottie <span class="k">from</span> "lottie-react";\n<span class="k">import</span> like <span class="k">from</span> "./zeltrium/json/dark/like.json";\n\n&lt;Lottie animationData={like} loop={false} /&gt;',
+    'AI loop': '<span class="c">// lottie-web: in once, loop while busy, then out</span>\n<span class="k">const</span> a = lottie.loadAnimation({ container: el,\n  path: "/zeltrium/dark/ai_thinking.json", loop: <span class="k">true</span> });\na.playSegments([[0, 9], [9, 48]], <span class="k">true</span>);   <span class="c">// in, loop</span>\n<span class="c">// done: a.loop = false; a.playSegments([48, 58], true);</span>',
+    Swift: '<span class="k">import</span> Lottie\n\n<span class="k">let</span> like = LottieAnimationView(name: "like")\nlike.play()',
+    Android: '&lt;com.airbnb.lottie.LottieAnimationView\n    app:lottie_rawRes="@raw/like"\n    app:lottie_autoPlay="false" /&gt;',
+    Flutter: '<span class="k">import</span> \'package:lottie/lottie.dart\';\n\nLottie.asset(\'assets/zeltrium/like.json\', repeat: false)',
+    Framer: '<span class="c">// No code</span>\n1. Insert → Lottie\n2. Drop like.lottie into the file field\n3. Playback: On Click'
+  };
+  const tabs = document.getElementById('tabs'), pre = document.getElementById('code-pre');
+  Object.keys(SNIPS).forEach((name, i) => {
+    const t = document.createElement('button'); t.type = 'button'; t.setAttribute('role', 'tab'); t.textContent = name;
+    t.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+    t.addEventListener('click', () => { tabs.querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', 'false')); t.setAttribute('aria-selected', 'true'); pre.innerHTML = SNIPS[name]; });
+    tabs.appendChild(t);
   });
-  cf.appendChild(c);
-});
-
-// free five
-const fr = document.getElementById('free-row');
-FREE.forEach((k, i) => fr.appendChild(tile(k, i, false).b));
-
-// product mosaic
-const pv = document.getElementById('prod-visual');
-ORDER.forEach((k, i) => {
-  const m = document.createElement('div'); m.className = 'mini';
-  const a = document.createElement('span'); a.className = 'anim'; size(a, k, 58); m.appendChild(a); pv.appendChild(m);
-  start(player(a, k, {auto:true, offset:500 + (i * 397) % 4000}));
-});
-
-// before / after: the static side stays on its resting frame; the live side plays once on arrival, then waits for you
-document.querySelectorAll('[data-static]').forEach(el => player(el, el.dataset.static));
-const live = [];
-document.querySelectorAll('[data-live]').forEach(btn => { const p = player(btn.querySelector('.anim'), btn.dataset.live); bind(btn, p); live.push(p); });
-const baIO = new IntersectionObserver(es => es.forEach(e => {
-  if (!e.isIntersecting) return;
-  baIO.disconnect();
-  if (!reduce) live.forEach((p, i) => setTimeout(() => play(p), 500 + i * 650));
-}), {threshold:.6});
-baIO.observe(document.querySelector('.panel.live'));
-
-// code
-const SNIPS = {
-  React: '<span class="k">import</span> Lottie <span class="k">from</span> "lottie-react";\n<span class="k">import</span> like <span class="k">from</span> "./zeltrium/json/dark/like.json";\n\n&lt;Lottie animationData={like} loop={false} /&gt;',
-  Swift: '<span class="k">import</span> Lottie\n\n<span class="k">let</span> like = LottieAnimationView(name: "like")\nlike.play()',
-  Android: '&lt;com.airbnb.lottie.LottieAnimationView\n    app:lottie_rawRes="@raw/like"\n    app:lottie_autoPlay="false" /&gt;',
-  Flutter: '<span class="k">import</span> \'package:lottie/lottie.dart\';\n\nLottie.asset(\'assets/zeltrium/like.json\', repeat: false)',
-  Framer: '<span class="c">// No code</span>\n1. Insert → Lottie\n2. Drop like.lottie into the file field\n3. Playback: On Click',
-  Webflow: '<span class="c">// No code</span>\n1. Add → Lottie Animation\n2. Upload like.json\n3. Interactions → Mouse click → Play Lottie'
-};
-const tabs = document.getElementById('tabs'), pre = document.getElementById('code-pre');
-Object.keys(SNIPS).forEach((name, i) => {
-  const t = document.createElement('button'); t.type = 'button'; t.setAttribute('role', 'tab'); t.textContent = name; t.id = 'tab-' + name;
-  t.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
-  t.addEventListener('click', () => { tabs.querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', 'false')); t.setAttribute('aria-selected', 'true'); pre.innerHTML = SNIPS[name]; });
-  tabs.appendChild(t);
-});
-pre.innerHTML = SNIPS.React;
-const copyP = player(document.getElementById('copy-anim'), 'copy');
-document.getElementById('copy-btn').addEventListener('click', () => {
-  const label = document.getElementById('copy-label');
-  const done = () => { play(copyP); label.textContent = 'Copied'; setTimeout(() => label.textContent = 'Copy', 1400); };
-  const fallback = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); label.textContent = 'Selected'; };
-  try { navigator.clipboard.writeText(pre.textContent).then(done, fallback); } catch (e) { fallback(); }
-});
-
-// recolor: each swatch is a role map on top of the dark or light set
-const SW = [
-  ['Zeltrium', {}, '#FF4A1C'],
-  ['Ocean',  {accent:'#2F7DFD'}, '#2F7DFD'],
-  ['Mint',   {accent:'#2FBF71'}, '#2FBF71'],
-  ['Violet', {accent:'#9364E4'}, '#9364E4'],
-  ['Light',  Object.assign({}, SET.light), '#F2F1ED', true]
-];
-const RC = ['like','toggle','theme','success'];
-const rcGrid = document.getElementById('rc-grid');
-let rcPlayers = [];
-function buildRC(map, light){
-  rcPlayers.forEach(p => { takeOver(p); p.anim.destroy(); });
-  rcPlayers = []; rcGrid.innerHTML = ''; rcGrid.classList.toggle('on-light', !!light);
-  RC.forEach((k, i) => {
-    const b = document.createElement('button'); b.className = 'tile'; b.type = 'button'; b.setAttribute('aria-label', 'Play ' + NAMES[k]);
-    const a = document.createElement('span'); a.className = 'anim'; size(a, k, 56); b.appendChild(a);
-    const c = document.createElement('span'); c.className = 'cap'; c.innerHTML = '<b>' + NAMES[k] + '</b>'; b.appendChild(c);
-    rcGrid.appendChild(b);
-    const p = player(a, k, {auto:true, map, offset:150 + i * 220}); bind(b, p); start(p); rcPlayers.push(p);
+  pre.innerHTML = SNIPS.React;
+  const copyP = player(document.getElementById('copy-anim'), 'copy');
+  whenReady(copyP.anim, () => copyP.anim.goToAndStop(0, true));
+  document.getElementById('copy-btn').addEventListener('click', () => {
+    const lab = document.getElementById('copy-label');
+    const done = () => { play(copyP); lab.textContent = 'Copied'; clearTimeout(copyP.lab); copyP.lab = setTimeout(() => { lab.textContent = 'Copy'; }, (copyP.op / 30) * 1000 + 900); };
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); lab.textContent = 'Selected'; };
+    try { navigator.clipboard.writeText(pre.textContent).then(done, fallback); } catch (e) { fallback(); }
   });
-}
-const swWrap = document.getElementById('swatches');
-SW.forEach(([name, map, color, light], i) => {
-  const s = document.createElement('button'); s.type = 'button'; s.className = 'sw'; s.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
-  s.innerHTML = '<i style="background:' + color + '"></i>' + name;
-  s.addEventListener('click', () => { swWrap.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', 'false')); s.setAttribute('aria-pressed', 'true'); buildRC(map, light); });
-  swWrap.appendChild(s);
-});
 
-// start loops, pause what is off screen
-const io = new IntersectionObserver(es => es.forEach(e => { const p = players.find(x => x.el === e.target); if (p) p.visible = e.isIntersecting; }));
-players.forEach(p => { io.observe(p.el); if (p.auto && !p.timer) start(p); });
-buildRC({}, false);
+  // recolor: one role map for both packs
+  const SW = [
+    ['Zeltrium', {}, '#FF4A1C'],
+    ['Ocean',  {accent:'#2F7DFD'}, '#2F7DFD'],
+    ['Mint',   {accent:'#2FBF71'}, '#2FBF71'],
+    ['Violet', {accent:'#9364E4'}, '#9364E4'],
+    ['Light',  Object.assign({}, LIGHT), '#F2F1ED', true]
+  ];
+  const RC = ['like','success','ai_sparkle','ai_searching'];
+  const rcGrid = document.getElementById('rc-grid');
+  let rcPlayers = [];
+  function buildRC(map, light){
+    rcPlayers.forEach(p => { takeOver(p); p.anim.destroy(); players.splice(players.indexOf(p), 1); });
+    rcPlayers = []; rcGrid.innerHTML = ''; rcGrid.classList.toggle('on-light', !!light);
+    RC.forEach((k, i) => { const t = tile(k, i, true, {map, noSize:true}); rcGrid.appendChild(t.b); io.observe(t.p.el); start(t.p); rcPlayers.push(t.p); });
+  }
+  const swWrap = document.getElementById('swatches');
+  SW.forEach(([name, map, color, light], i) => {
+    const s = document.createElement('button'); s.type = 'button'; s.className = 'sw'; s.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+    s.innerHTML = '<i style="background:' + color + '"></i>' + name;
+    s.addEventListener('click', () => { swWrap.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', 'false')); s.setAttribute('aria-pressed', 'true'); buildRC(map, light); });
+    swWrap.appendChild(s);
+  });
+  buildRC({}, false);
 
-// the grids above were empty when the browser jumped to #pack or #free, so jump again now that they are filled
-if (location.hash.length > 1) { const t = document.getElementById(location.hash.slice(1)); if (t) requestAnimationFrame(() => t.scrollIntoView()); }
+  if (location.hash.length > 1) { const t = document.getElementById(location.hash.slice(1)); if (t) requestAnimationFrame(() => t.scrollIntoView()); }
 }
 
 // work clips: load and play only while on screen; with reduced motion they wait for a tap

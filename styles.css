@@ -19,7 +19,7 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-html,body{background:var(--night);color:var(--paper)}
+html,body{background:var(--night);color:var(--paper);overflow-x:clip}
 body{margin:0;font-family:var(--body);font-size:16px;line-height:1.55;padding-inline:20px;padding-block:0;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 img{max-width:100%}
@@ -64,38 +64,14 @@ section{padding-block:96px;border-top:1px solid var(--line)}
 .tile .cap b{font-weight:500;color:#bdbbb4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* hero */
-.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center;padding-block:72px 96px}
+.hero-band{position:relative;margin-inline:calc(50% - 50vw);margin-top:-68px;padding:68px 20px 0;overflow:hidden}
+.hero{position:relative;z-index:1;max-width:1180px;margin-inline:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;padding-block:80px 104px}
 .hero h1{font-size:clamp(44px,6vw,76px)}
 .hero h1 em{font-style:normal;color:var(--signal)}
-.hero-copy{display:flex;flex-direction:column;gap:26px;min-width:0}
+.hero-copy{position:relative;z-index:2;display:flex;flex-direction:column;gap:26px;min-width:0}
 .hero-copy .lead{font-size:19px;color:var(--soft)}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
 .trust{font-size:14px;color:var(--muted)}
-.hero-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;min-width:0}
-.hero-grid .cap span{display:none}
-@media (max-width:1100px){.hero-grid .cap{display:none}}
-.hint{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;font-family:var(--mono);font-size:12px;color:var(--muted)}
-.motion-btn{background:none;border:1px solid var(--line);color:var(--muted);font:500 12px/1 var(--mono);border-radius:999px;padding:8px 12px;cursor:pointer;min-height:32px}
-.motion-btn:hover{color:var(--paper);border-color:var(--muted)}
-@media (max-width:900px){.hero{grid-template-columns:minmax(0,1fr);gap:40px;padding-block:48px 72px}}
-
-/* before / after */
-.ba{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:6px;min-width:0}
-.panel .tag{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between}
-.panel.live .tag span:first-child{color:var(--signal)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 4px;border-top:1px solid var(--line)}
-.panel .tag + .row{border-top:0}
-.row .t{font-weight:500}
-.row .s{font-size:14px;color:var(--muted)}
-.ctl{background:none;border:0;padding:0;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center;color:inherit}
-.ctl .anim{width:44px;height:44px}
-.ctl.wide .anim{width:56px;height:28px}
-.send-btn{display:inline-flex;align-items:center;gap:8px;background:var(--signal);color:var(--night);border:0;border-radius:10px;font:600 15px/1 var(--body);height:44px;padding:0 10px 0 16px;cursor:pointer}
-.send-btn .anim{width:28px;height:28px}
-.send-btn.static{background:#3a3a37;color:var(--paper);cursor:default}
-@media (max-width:760px){.ba{grid-template-columns:minmax(0,1fr)}}
-
 /* full pack */
 .pack-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 @media (max-width:1000px){.pack-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -120,7 +96,7 @@ section{padding-block:96px;border-top:1px solid var(--line)}
 .code-body{position:relative}
 pre{margin:0;padding:24px;padding-top:60px;font-family:var(--mono);font-size:14px;line-height:1.7;overflow-x:auto;color:#d9d7d0;min-height:230px}
 pre .k{color:var(--signal)} pre .c{color:var(--muted)}
-.copy{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);color:var(--paper);border-radius:10px;padding:4px 10px 4px 4px;font:500 13px/1 var(--body);cursor:pointer}
+.copy{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);color:var(--paper);border-radius:10px;padding:4px 12px 4px 6px;font:500 13px/1 var(--body);cursor:pointer}
 .copy .anim{width:30px;height:30px}
 .facts{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:22px;overflow:hidden}
 .fact{display:flex;justify-content:space-between;gap:16px;padding:18px 22px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
@@ -156,8 +132,6 @@ pre .k{color:var(--signal)} pre .c{color:var(--muted)}
 /* product */
 .product{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px}
 @media (max-width:900px){.product{grid-template-columns:minmax(0,1fr)}}
-.prod-visual{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:22px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-content:center}
-.prod-visual .mini{aspect-ratio:1;border-radius:10px;background:var(--night);display:flex;align-items:center;justify-content:center}
 .prod-card{border:1px solid var(--line);border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:22px}
 .price{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
 .price b{font-family:var(--display);font-weight:700;font-size:64px;letter-spacing:-.02em;line-height:1}
@@ -260,3 +234,81 @@ footer{border-top:1px solid var(--line);padding-block:48px 56px}
 .about-copy .lead{color:var(--soft)}
 .about-how{color:var(--muted);max-width:58ch}
 .about-copy .cta{margin-top:8px}
+
+/* ── v2 (22.12.2026): hero chat, two packs, pricing ── */
+
+/* hero: the logo's two parallelograms as a faint outline behind the chat.
+   The logo's dot is not drawn: it lives in the chat as the Rive status. */
+@media (max-width:900px){.hero{grid-template-columns:minmax(0,1fr);gap:36px;padding-block:48px 72px}}
+.motion-btn{background:none;border:1px solid var(--line);color:var(--muted);font:500 12px/1 var(--mono);border-radius:999px;padding:8px 12px;cursor:pointer;min-height:32px}
+.motion-btn:hover{color:var(--paper);border-color:var(--muted)}
+
+/* hero chat: a small AI chat. Send a prompt and the Rive status shows what the AI is doing. */
+.chat{position:relative;z-index:2;background:rgba(26,26,25,.92);border:1px solid var(--line);border-radius:24px;display:flex;flex-direction:column;height:470px;overflow:hidden;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.chat-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);font:500 12px/1 var(--mono);color:var(--muted)}
+.chat-top b{color:var(--paper);font-weight:500}
+.chat-log{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:20px 18px;overflow-y:auto;scroll-behavior:smooth}
+.msg{max-width:88%;font-size:15px;line-height:1.5}
+.msg.user{align-self:flex-end;background:var(--surface-2);border:1px solid var(--line);border-radius:16px 16px 4px 16px;padding:10px 14px}
+.msg.ai{align-self:flex-start;display:flex;gap:10px;align-items:flex-start;color:var(--soft)}
+.msg.ai .body{padding-top:13px;min-height:48px;display:flex;flex-direction:column}
+.msg.ai .label{font:500 12px/1 var(--mono);color:var(--muted);display:flex;align-items:center;height:0;margin-top:0;opacity:0;overflow:hidden;transition:height .3s cubic-bezier(.6,0,.4,1),margin .3s cubic-bezier(.6,0,.4,1),opacity .2s}
+.msg.ai .label.on{height:48px;margin-top:-13px;opacity:1}
+.msg.ai .txt{white-space:pre-wrap}
+.msg.ai .label.on + .txt{margin-top:-6px}
+.msg.ai .txt:empty{display:none}
+.msg.ai .txt .w{opacity:0}
+.msg.ai .txt .w.on{opacity:1}
+.msg.ai .txt.cut::after{content:" · stopped";font-family:var(--mono);font-size:12px;color:var(--muted)}
+.chat-log{scrollbar-width:thin;scrollbar-color:#3d3d3a transparent}
+.slot{flex:none;width:48px;height:48px;position:relative;opacity:0;transition:opacity .3s}
+.slot.on{opacity:1}
+.slot canvas{display:block;width:48px;height:48px}
+.chat-input{border-top:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:10px}
+.prompts{display:flex;flex-wrap:wrap;gap:6px}
+.prompts .chip{min-height:30px}
+.field{display:flex;align-items:center;gap:8px;background:var(--night);border:1px solid var(--line);border-radius:14px;padding:4px 4px 4px 14px}
+.field input{flex:1;min-width:0;background:none;border:0;color:var(--paper);font:16px var(--body);height:44px;outline:none}
+.field input::placeholder{color:#6b6a65}
+.field:focus-within{border-color:#3d3d3a}
+.send{flex:none;width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;border-radius:12px}
+.send canvas{display:block;width:44px;height:44px}
+.send:disabled{cursor:default}
+.chat-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;font:500 12px/1.4 var(--mono);color:var(--muted)}
+.hero-live{position:relative;z-index:2;min-width:0}
+
+/* two packs */
+.seg{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px;margin-bottom:22px}
+.seg button{background:none;border:0;color:var(--muted);font:600 15px/1 var(--body);padding:12px 18px;border-radius:10px;cursor:pointer;min-height:44px}
+.seg button span{font:500 12px/1 var(--mono);margin-left:6px;color:#6b6a65}
+.seg button[aria-selected="true"]{background:var(--surface-2);color:var(--paper)}
+.seg button[aria-selected="true"] span{color:var(--signal)}
+.pack-lead{color:var(--soft);max-width:66ch;margin:-4px 0 22px}
+
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+@media (max-width:960px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plan{border:1px solid var(--line);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.plan.best{background:var(--surface);border-color:#3d3d3a}
+.plan h3{font-size:24px}
+.plan .tag{font:500 12px/1 var(--mono);color:var(--muted)}
+.plan.best .tag{color:var(--signal)}
+.plan .price b{font-size:56px}
+.plan .btn{margin-top:auto}
+.plan-thumbs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.plan-thumbs .mini{aspect-ratio:1;border-radius:8px;background:var(--night);display:flex;align-items:center;justify-content:center}
+.plan.best .plan-thumbs .mini{background:#141413}
+.plans-note{margin-top:20px;font-size:14px;color:var(--muted)}
+.plans-note a{color:var(--paper)}
+
+#copy-label{display:inline-block;width:4.2em;text-align:center}
+
+/* review 22.12: fewer Signal fields in the first screen, quiet service numbers, lazy Rive button */
+.pill b{background:none;color:var(--paper);border:1px solid var(--line)}
+.nav .btn-ghost{color:var(--paper);border-color:#3d3d3a}
+.svc-n{color:var(--muted)}
+.send{position:relative}
+.send .send-ph{position:absolute;inset:0;width:44px;height:44px}
+.send canvas{position:relative;opacity:0;transition:opacity .2s}
+.send.is-live canvas{opacity:1}
+.send.is-live .send-ph{display:none}
