@@ -14,9 +14,9 @@ and the site updates within a minute or two at https://zeltrium.com.
 
 ## Free 5
 A plain download, no email: `downloads/zeltrium-free-5.zip`. Its files are copied unchanged from
-`products\pack-1-ui-30\release\zeltrium-ui-micro-interactions-v2.0` (json and lottie, dark and light,
+`packs\lottie-ui-micro-interactions\zeltrium-ui-micro-interactions-v2.0` (json and lottie, dark and light,
 for success, error, copy, like, refresh) plus its own README.txt, LICENSE.txt and previews; built by
-`products\free-5\scripts\build_free5_v2.0.py`. The file name stays `zeltrium-free-5.zip`, so the button and the count keep working.
+`tools\build\free-5\build_free5_v2.0.py`. The file name stays `zeltrium-free-5.zip`, so the button and the count keep working.
 The link to the packs in those two files is https://zeltrium.com/full: GoatCounter counts it, then it forwards to `#pricing`.
 When the pack changes, rebuild the zip with that script and keep that link.
 
