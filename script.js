@@ -207,7 +207,7 @@ function init(){
 
   // code
   const SNIPS = {
-    React: '<span class="k">import</span> Lottie <span class="k">from</span> "lottie-react";\n<span class="k">import</span> like <span class="k">from</span> "./zeltrium/json/dark/like.json";\n\n&lt;Lottie animationData={like} loop={false} /&gt;',
+    React: '<span class="c">// lottie-react 3</span>\n<span class="k">import</span> { Lottie } <span class="k">from</span> "lottie-react";\n<span class="k">import</span> like <span class="k">from</span> "./zeltrium/json/dark/like.json";\n\n<span class="k">const</span> ref = useRef(<span class="k">null</span>);\n&lt;Lottie lottieRef={ref} src={like}\n  onClick={() =&gt; { ref.current.setDirection(on ? "reverse" : "forward");\n                   ref.current.play(); setOn(!on); }} /&gt;',
     'AI loop': '<span class="c">// lottie-web: in once, loop while busy, then out</span>\n<span class="k">const</span> a = lottie.loadAnimation({ container: el,\n  path: "/zeltrium/dark/ai_thinking.json", loop: <span class="k">true</span> });\na.playSegments([[0, 9], [9, 48]], <span class="k">true</span>);   <span class="c">// in, loop</span>\n<span class="c">// done: a.loop = false; a.playSegments([48, 58], true);</span>',
     Swift: '<span class="k">import</span> Lottie\n\n<span class="k">let</span> like = LottieAnimationView(name: "like")\nlike.play()',
     Android: '&lt;com.airbnb.lottie.LottieAnimationView\n    app:lottie_rawRes="@raw/like"\n    app:lottie_autoPlay="false" /&gt;',
