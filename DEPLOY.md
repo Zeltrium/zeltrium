@@ -52,5 +52,12 @@ speaking 180 / 450 ms; thinking starts after 1.1 s of silence. With the mic on, 
 floor and voice peak are tracked), because phone mics without browser processing come in much quieter. `persona-placeholder.png` is the idle frame shown until
 Rive loads: re-shoot it when the file changes. If you change how the mic is used, update section 7 of `privacy.html`.
 
+## Background (dots)
+`bg.js` draws a field of dots behind the home page, on the page itself, so it scrolls with the content (a fixed canvas,
+only the visible screen is drawn). Dots near the pointer grow and brighten, the nearest three turn Signal; the spot
+trails the pointer a little and the dots fade over about 0.7 s. On phones the finger plays the pointer while it touches
+the screen. Nothing runs while nothing moves. Numbers to tune are at the top of the file (grid 28 px, reach 160 px)
+and in the two easing lines (trail 0.16, fade 0.07 / 0.08).
+
 ## Free files for dev.to
 `free/like.json` (dark set) and `free/like-light.json` (light set) are linked from the dev.to lessons: keep these paths.
