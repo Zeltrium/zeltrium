@@ -8,7 +8,7 @@ Static site for Zeltrium: two packs of 30 Lottie micro-interactions (UI and AI),
 - `styles.css`, `script.js` — styles and behaviour; `hero.js` — the hero chat; `persona.js` — the live AI persona; `mail.js` — shows the address with a Copy button after an email button is clicked (for visitors without a mail app)
 - `imprint.html`, `privacy.html`, `contact.html`, `license.html` — legal and info pages
 - `assets/lottie/ui.txt`, `ai.txt` — the dark sets of both packs for the on-page previews, lightly encoded, not a download
-- `assets/rive/` — `ai_status.riv` and `ai_send_stop.riv` for the hero chat, `ai_persona.riv` and its still `persona-placeholder.png` for the live block, and the Rive runtime (`rive.js`, `rive.wasm`, MIT, see `LICENSE-rive.md`)
+- `assets/rive/` — `ai_status.riv` and `ai_send_stop.riv` for the hero chat, `ai_persona.riv` and its still `persona-placeholder.png` for the live block, `assets/audio/` — its spoken answers (Kokoro, Apache 2.0), and the Rive runtime (`rive.js`, `rive.wasm`, MIT, see `LICENSE-rive.md`)
 - `assets/js/lottie_light.min.js` — lottie-web light player (MIT, see `lottie-web-LICENSE.md`)
 - `assets/js/goatcounter-count.js` — our copy of GoatCounter's count.js (ISC): no screen width, no localStorage
 - `assets/work/` — clips (WebM + MP4), posters and the portrait (`ui30` and `ai-states` are cut from the Behance case videos)
