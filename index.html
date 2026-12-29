@@ -184,6 +184,26 @@
     </div>
   </section>
 
+  <section id="live" aria-labelledby="live-h">
+    <div class="live">
+      <div class="live-copy">
+        <span class="eyebrow">Live · Rive</span>
+        <h2 id="live-h">An AI that shows it&rsquo;s listening.</h2>
+        <p class="lead">One Rive file, four states: idle, listening, thinking and speaking. The ring follows the voice level every frame. Turn on your mic and talk to it, or just watch.</p>
+        <div class="live-ctl">
+          <button class="btn btn-ghost" id="live-mic" type="button" aria-pressed="false" data-goatcounter-click="live-mic">Talk to it</button>
+          <button class="motion-btn" id="live-motion" type="button" aria-pressed="false">Pause motion</button>
+        </div>
+        <p class="trust" id="live-note">Your voice stays on your device: the page only measures how loud it is. Nothing is sent or recorded.</p>
+      </div>
+      <figure class="live-card" id="live-card">
+        <div class="live-stage"><img class="live-ph" src="assets/rive/persona-placeholder.png" alt="" width="320" height="320"><canvas id="live-cv" width="640" height="640" role="img" aria-label="AI persona, idle"></canvas></div>
+        <figcaption class="live-read" aria-hidden="true"><span>stage <b id="live-stage">idle</b></span><span>level <b id="live-level">0</b></span></figcaption>
+        <div class="live-foot"><span>ai_persona.riv · 3.6 KB</span><span>state machine · data binding</span></div>
+      </figure>
+    </div>
+  </section>
+
   <section id="custom" aria-labelledby="custom-h">
     <div class="sec-head">
       <span class="eyebrow">Custom work</span>
@@ -322,6 +342,7 @@
 <script src="script.js"></script>
 <script src="mail.js"></script>
 <script src="hero.js"></script>
+<script src="persona.js"></script>
 <script>window.goatcounter=window.goatcounter||{};goatcounter.path=function(p){return p.replace(/\?.*$/,"")}</script>
 <script data-goatcounter="https://zeltrium.goatcounter.com/count" async src="assets/js/goatcounter-count.js"></script>
 </body>

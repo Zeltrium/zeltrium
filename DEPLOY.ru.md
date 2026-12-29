@@ -39,5 +39,15 @@ view model `AiStatus`, enum `stage`: idle | thinking | searching | typing) и `a
 наша копия, грузится через секунду после страницы или сразу, когда трогают чат.
 Заменить анимацию — экспортируй новый .riv под тем же именем и с теми же именами внутри.
 
+## Облик AI (Rive)
+`persona.js` играет `assets/rive/ai_persona.riv` в блоке «Live · Rive» перед Custom work: артборд `ai_persona`,
+машина `persona`, view model `AiPersona`, enum `stage` (idle | listening | thinking | speaking) и число `level`
+**0–100** (в ai_voice то же имя — 0–1). Грузится, когда блок подходит к экрану, рантайм общий с чатом.
+По умолчанию сам показывает разговор. «Talk to it» включает микрофон только по нажатию, echoCancellation,
+noiseSuppression и autoGainControl выключены; страница меряет громкость в браузере и ничего не отправляет. Микрофон
+останавливается повторным нажатием, когда блок уходит с экрана или вкладка скрыта. Сглаживание, рост / спад: listening
+40 / 250 мс, speaking 180 / 450 мс; thinking — после 1,1 с тишины. `persona-placeholder.png` — кадр idle до загрузки
+Rive: меняется файл — переснять кадр. Меняешь работу с микрофоном — обнови раздел 7 в `privacy.html`.
+
 ## Файлы для dev.to
 `free/like.json` (тёмный набор) и `free/like-light.json` (светлый) — на них ссылаются уроки на dev.to: пути не менять.

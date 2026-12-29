@@ -39,5 +39,15 @@ state machine `send_stop`, view model `SendStop`, booleans `isGenerating` and `i
 `rive.wasm`, MIT) is our copy and loads a second after the page, or at once when the chat is touched.
 To swap an animation, export a new .riv under the same name with the same names inside.
 
+## Live AI persona (Rive)
+`persona.js` plays `assets/rive/ai_persona.riv` in the "Live · Rive" block before Custom work: artboard `ai_persona`,
+state machine `persona`, view model `AiPersona`, enum `stage` (idle | listening | thinking | speaking) and number `level`
+**0–100** (in ai_voice the same name is 0–1). It loads when the block comes near the screen and shares the runtime with the chat.
+By default it plays a short conversation by itself. "Talk to it" turns the mic on, only on click, with echoCancellation,
+noiseSuppression and autoGainControl off; the page measures loudness in the browser and sends nothing. The mic stops on a
+second click, when the block leaves the screen or the tab is hidden. Smoothing rise / fall: listening 40 / 250 ms,
+speaking 180 / 450 ms; thinking starts after 1.1 s of silence. `persona-placeholder.png` is the idle frame shown until
+Rive loads: re-shoot it when the file changes. If you change how the mic is used, update section 7 of `privacy.html`.
+
 ## Free files for dev.to
 `free/like.json` (dark set) and `free/like-light.json` (light set) are linked from the dev.to lessons: keep these paths.
