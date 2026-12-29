@@ -4,6 +4,8 @@
                      enum stage = idle | listening | thinking | speaking, number level 0–100 (not 0–1 as in ai_voice)
    By default the block plays a short conversation by itself. "Talk to it" turns the microphone on, only on click:
    the page reads the loudness in this browser and nothing is sent or recorded. Without access the demo keeps going.
+   With the mic on, the AI answers out loud: three short recorded answers (assets/audio/persona-answer-1…3.mp3,
+   voice af_heart of the open Kokoro model, Apache 2.0) play in turn, and level follows the loudness of that audio.
    Runtime: @rive-app/canvas (MIT), the same copy the hero chat uses. */
 (function(){
   const card = document.getElementById('live-card');
@@ -17,6 +19,8 @@
   // smoothing, rise / fall in ms (README, ai_persona)
   const TAU = {listening: [40, 250], speaking: [180, 450], thinking: [40, 250], idle: [40, 250]};
   const SILENCE_MS = 1100;
+  const ANSWERS = [1, 2, 3].map(n => 'assets/audio/persona-answer-' + n + '.mp3');
+  const soundBtn = document.getElementById('live-sound');
 
   let r = null, vmStage = null, vmLevel = null, onScreen = false, paused = reduce, globalPaused = false;
   let stage = 'idle', level = 0, target = 0, raf = 0, last = 0, shown = '';
@@ -61,9 +65,11 @@
       const an = ctx.createAnalyser(); an.fftSize = 1024;
       ctx.createMediaStreamSource(stream).connect(an);
       if (ctx.state === 'suspended') await ctx.resume();
-      mic = {stream, ctx, an, buf: new Float32Array(an.fftSize), heard: false, quiet: 0, phase: 'listening', left: 0};
+      mic = {stream, ctx, an, buf: new Float32Array(an.fftSize), heard: false, quiet: 0, phase: 'listening', left: 0, src: null, floor: null, peak: -30};
+      voiceSetup(ctx);
       micBtn.setAttribute('aria-pressed', 'true'); micBtn.textContent = 'Mic on · stop';
-      note.textContent = 'Listening in this browser. Talk, then pause: it thinks and answers. Nothing is sent or recorded.';
+      note.textContent = 'Listening in this browser. Talk, then pause: it thinks and answers out loud. Your voice is not sent or recorded.';
+      soundBtn.hidden = false;
       seg = []; segLeft = 0; setStage('listening');
       if (paused) setPaused(false); else loop();
     } catch (e) { ctx.close().catch(() => {}); noMic(); }
@@ -71,27 +77,69 @@
   function noMic(){ note.textContent = 'No microphone access, so it keeps showing the demo.'; }
   function micOff(msg){
     if (!mic) return;
-    mic.stream.getTracks().forEach(t => t.stop()); mic.ctx.close().catch(() => {}); mic = null;
+    if (mic.src) { mic.src.onended = null; try { mic.src.stop(); } catch (e) {} }
+    mic.stream.getTracks().forEach(t => t.stop()); mic.ctx.close().catch(() => {}); mic = null; voice = null;
+    soundBtn.hidden = true;
     micBtn.setAttribute('aria-pressed', 'false'); micBtn.textContent = 'Talk to it'; note.textContent = msg || NOTE;
     step = 0; stepLeft = SCRIPT[0][1]; setStage('idle');
   }
-  function micLevel(){
-    mic.an.getFloatTimeDomainData(mic.buf);
-    let s = 0; for (let i = 0; i < mic.buf.length; i++) s += mic.buf[i] * mic.buf[i];
-    const db = 20 * Math.log10(Math.sqrt(s / mic.buf.length) + 1e-9);
-    return Math.max(0, Math.min(100, (db + 58) / 48 * 100)); // -58 dB → 0, -10 dB → 100
+  function rms(an, buf){
+    an.getFloatTimeDomainData(buf);
+    let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+    return 20 * Math.log10(Math.sqrt(s / buf.length) + 1e-9);
   }
+  // Phone mics without browser processing come in much quieter than laptop ones, so the scale adapts to the device:
+  // floor follows the room noise (falls at once, rises 2 dB/s), peak follows the voice (rises at once, falls 4 dB/s).
+  function micLevel(dt){
+    const db = rms(mic.an, mic.buf), k = dt / 1000;
+    if (db < -100) return 0; // the first frames before the mic delivers sound are digital silence
+    if (mic.floor === null) mic.floor = db;
+    mic.floor = Math.min(-35, db < mic.floor ? db : mic.floor + 2 * k);
+    mic.peak = Math.max(mic.floor + 18, db > mic.peak ? db : mic.peak - 4 * k);
+    const lo = mic.floor + 5;
+    return Math.max(0, Math.min(100, (db - lo) / (mic.peak - lo) * 100));
+  }
+
+  // ---------- the AI's answer: a recorded file through the same audio context, analysed before the volume switch
+  let voice = null, answerN = 0, muted = false; // voice: {an, buf, gain, bufs: []}
+  function voiceSetup(ctx){
+    const an = ctx.createAnalyser(); an.fftSize = 1024;
+    const gain = ctx.createGain(); gain.gain.value = muted ? 0 : 1;
+    an.connect(gain); gain.connect(ctx.destination);
+    voice = {an, gain, buf: new Float32Array(an.fftSize), bufs: []};
+    const v = voice;
+    ANSWERS.forEach((url, i) => fetch(url).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)).then(d => { v.bufs[i] = d; }).catch(() => {}));
+  }
+  function answer(){
+    const d = voice && voice.bufs[answerN % ANSWERS.length];
+    answerN++;
+    if (!d) return false; // not decoded yet: fall back to the drawn level
+    const src = mic.ctx.createBufferSource(); src.buffer = d; src.connect(voice.an);
+    src.onended = () => { if (mic && mic.src === src) { mic.src = null; mic.left = 0; } };
+    mic.src = src; mic.left = Infinity; src.start();
+    return true;
+  }
+  const voiceLevel = () => Math.max(0, Math.min(100, (rms(voice.an, voice.buf) + 40) / 28 * 100)); // -40 dB → 0, -12 dB → 100
+  function setMuted(m){
+    muted = m; soundBtn.setAttribute('aria-pressed', String(m)); soundBtn.textContent = m ? 'Sound off' : 'Sound on';
+    if (voice) voice.gain.gain.value = m ? 0 : 1;
+  }
+  soundBtn.addEventListener('click', () => setMuted(!muted));
   function talk(dt){
     if (mic.phase === 'listening'){
-      const v = micLevel();
+      const v = micLevel(dt);
       if (v > 22) { mic.heard = true; mic.quiet = 0; } else if (v < 14) mic.quiet += dt;
       if (mic.heard && mic.quiet >= SILENCE_MS){ mic.phase = 'thinking'; mic.left = 1400; setStage('thinking'); }
       return v;
     }
     mic.left -= dt;
-    if (mic.phase === 'thinking' && mic.left <= 0){ mic.phase = 'speaking'; mic.left = rnd(2600, 3600); seg = []; segLeft = 0; setStage('speaking'); }
+    if (mic.phase === 'thinking' && mic.left <= 0){
+      mic.phase = 'speaking'; seg = []; segLeft = 0; setStage('speaking');
+      if (!answer()) mic.left = rnd(2600, 3600);
+    }
     else if (mic.phase === 'speaking' && mic.left <= 0){ mic.phase = 'listening'; mic.heard = false; mic.quiet = 0; setStage('listening'); }
-    return mic.phase === 'speaking' ? speech('speaking', dt) : 0;
+    if (mic.phase !== 'speaking') return 0;
+    return mic.src ? voiceLevel() : speech('speaking', dt);
   }
 
   // ---------- frame loop: target → smoothed level → Rive

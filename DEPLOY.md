@@ -46,7 +46,10 @@ state machine `persona`, view model `AiPersona`, enum `stage` (idle | listening 
 By default it plays a short conversation by itself. "Talk to it" turns the mic on, only on click, with echoCancellation,
 noiseSuppression and autoGainControl off; the page measures loudness in the browser and sends nothing. The mic stops on a
 second click, when the block leaves the screen or the tab is hidden. Smoothing rise / fall: listening 40 / 250 ms,
-speaking 180 / 450 ms; thinking starts after 1.1 s of silence. `persona-placeholder.png` is the idle frame shown until
+speaking 180 / 450 ms; thinking starts after 1.1 s of silence. With the mic on, the AI answers out loud:
+`assets/audio/persona-answer-1…3.mp3` (voice af_heart, open Kokoro model, Apache 2.0) play in turn after thinking, and
+`level` follows the loudness of that audio; "Sound on / off" mutes it. The mic scale adapts to the device (room noise
+floor and voice peak are tracked), because phone mics without browser processing come in much quieter. `persona-placeholder.png` is the idle frame shown until
 Rive loads: re-shoot it when the file changes. If you change how the mic is used, update section 7 of `privacy.html`.
 
 ## Free files for dev.to
