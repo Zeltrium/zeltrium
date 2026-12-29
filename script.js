@@ -265,6 +265,9 @@ function init(){
   if (!vids.length) return;
   const webm = document.createElement('video').canPlayType('video/webm; codecs="vp9"') !== '';
   const load = v => { if (!v.src) v.src = webm ? v.dataset.src.replace(/\.mp4$/, '.webm') : v.dataset.src; };
+  // a "Play" mark on the poster while a clip is stopped; shown only with reduced motion, where clips wait for a tap
+  vids.forEach(v => { const m = v.parentElement; m.classList.add('is-stopped');
+    v.addEventListener('play', () => m.classList.remove('is-stopped')); v.addEventListener('pause', () => m.classList.add('is-stopped')); });
   vids.forEach(v => v.parentElement.addEventListener('click', () => { load(v); if (v.paused) { v.dataset.user = '1'; v.play().catch(() => {}); } else { v.dataset.user = '0'; v.pause(); } }));
   if (reduce || !('IntersectionObserver' in window)) return;
   const io = new IntersectionObserver(es => es.forEach(e => {
