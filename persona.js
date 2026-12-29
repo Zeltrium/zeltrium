@@ -89,15 +89,17 @@
     return 20 * Math.log10(Math.sqrt(s / buf.length) + 1e-9);
   }
   // Phone mics without browser processing come in much quieter than laptop ones, so the scale adapts to the device:
-  // floor follows the room noise (falls at once, rises 2 dB/s), peak follows the voice (rises at once, falls 4 dB/s).
+  // floor follows the room noise (falls at once, rises 2 dB/s), peak follows the voice (rises at once, falls 1 dB/s).
   function micLevel(dt){
     const db = rms(mic.an, mic.buf), k = dt / 1000;
     if (db < -100) return 0; // the first frames before the mic delivers sound are digital silence
     if (mic.floor === null) mic.floor = db;
     mic.floor = Math.min(-35, db < mic.floor ? db : mic.floor + 2 * k);
-    mic.peak = Math.max(mic.floor + 18, db > mic.peak ? db : mic.peak - 4 * k);
-    const lo = mic.floor + 5;
-    return Math.max(0, Math.min(100, (db - lo) / (mic.peak - lo) * 100));
+    mic.peak = db > mic.peak ? db : mic.peak - k;
+    // sounds up to 10 dB over the room are ignored, and the scale is never narrower than 28 dB,
+    // so a rustle moves the ring a little and only a voice fills it
+    const lo = mic.floor + 10, span = Math.max(28, mic.peak - lo);
+    return Math.max(0, Math.min(100, (db - lo) / span * 100));
   }
 
   // ---------- the AI's answer: a recorded file through the same audio context, analysed before the volume switch
@@ -128,7 +130,7 @@
   function talk(dt){
     if (mic.phase === 'listening'){
       const v = micLevel(dt);
-      if (v > 22) { mic.heard = true; mic.quiet = 0; } else if (v < 14) mic.quiet += dt;
+      if (v > 35) { mic.heard = true; mic.quiet = 0; } else if (v < 20) mic.quiet += dt;
       if (mic.heard && mic.quiet >= SILENCE_MS){ mic.phase = 'thinking'; mic.left = 1400; setStage('thinking'); }
       return v;
     }
